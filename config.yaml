@@ -1,0 +1,84 @@
+# Redis配置
+redis:
+  addr: "redis:6379"
+  password: ""
+  db: 0
+
+# PostgreSQL配置
+postgresql:
+  host: "postgres"
+  port: 5432
+  user: "waf_user"
+  password: "waf_password"
+  dbname: "waf_db"
+  sslmode: "disable"
+
+# 服务器端口配置
+main_port: 8080
+admin_port: 9000
+
+# 主机配置映射
+host_configs:
+  "portal.ops-gw.internal":
+    target_ip: "127.0.0.1"
+    target_port: 3000
+    static_dir: "resources/portal.ops-gw.internal/build"
+    is_admin_host: false
+    skip_rate_limit: false
+    enable_https: false
+    maintenance_mode: false
+    page_maintenance_mode: false
+    path_specific_rate_limit:
+      enabled: true
+      rules:
+        - path_pattern: "/downloads/"
+          requests_per_minute: 3
+          ban_duration_minutes: 5
+        - path_pattern: "/health/"
+          requests_per_minute: 0
+          ban_duration_minutes: 0
+  "waf.ops-gw.internal":
+    target_ip: "127.0.0.1"
+    target_port: 3000
+    static_dir: "resources/waf.ops-gw.internal/build"
+    is_admin_host: true
+    skip_rate_limit: false
+    enable_https: false
+
+# 默认目标配置（用于IP访问）
+default_target:
+  ip: "127.0.0.1"
+  port: 3000
+
+# HTTPS配置（全局默认配置）
+https_port: "8443"
+enable_https: false
+redirect_http_to_https: false
+
+# 安全配置
+security:
+  enable_cors: true
+  allowed_origins:
+    - "*"
+  enable_rate_limit: true
+  enable_ip_ban: true
+  ban_duration_minutes: 4
+  enable_waf_rules: true
+  default_action: "block"
+  built_in_rules_enabled: true
+  custom_rules_enabled: true
+
+# 限流配置
+rate_limit:
+  api:
+    requests_per_minute: 5
+  static:
+    requests_per_minute: 5
+  path_specific:
+    enabled: true
+    track_individual_files: false
+
+# 静态文件配置
+static_files:
+  cache_duration_minutes: 60
+  base_path: "resources"
